@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document</title>
+</head>
+
+<body>
+
+  <button type="button" id="start-logging">Start Telegram logging</button>
+  <script>
+    const originalLog = console.log.bind(console);
+    console.log = (...args) => {
+      originalLog(...args);
+      const text = args.map((arg) => {
+        if (typeof arg === 'string') return arg;
+        try {
+          return JSON.stringify(arg);
+        } catch {
+          return String(arg);
+        }
+      }).join(' ');
+
+      fetch('http://localhost:3000/telegram-log', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          text
+        })
+      }).catch((error) => originalLog('Failed to send console.log to Telegram:', error));
+    };
+
+    document.getElementById('start-logging').addEventListener('click', async () => {
+      const response = await fetch('http://localhost:3000/start-telegram-logging', {
+        method: 'POST'
+      });
+
+      console.log("Message is sent successfully!");
+    });
+  </script>
+</body>
+
+</html>
